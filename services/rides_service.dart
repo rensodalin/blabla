@@ -8,14 +8,18 @@ class RidesService {
   //
   //  filter the rides starting from given departure location
   //
-  static List<Ride> _filterByDeparture(List<Ride> rides, Location departure) {
+  //
+  //  filter the rides starting from given departure location
+  //
+  static List<Ride> filterByDeparture(List<Ride> rides, Location departure) {
     return rides.where((ride) => ride.departureLocation == departure).toList();
   }
 
   //
   //  filter the rides starting for the given requested seat number
   //
-  static List<Ride> _filterBySeatRequested(
+
+  static List<Ride> filterBySeatRequested(
     List<Ride> rides,
     int requestedSeat,
   ) {
@@ -25,13 +29,22 @@ class RidesService {
   //
   //  filter the rides   with several optional criteria (flexible filter options)
   //
-  static List<Ride> filterBy({Location? departure, int? seatRequested}) {
-    List<Ride> result = availableRides ;
-     if (departure != null) {
-      result = _filterByDeparture(result, departure);
+  static List<Ride> filterBy({
+    Location? departure,
+    Location? arrival,
+    int? seatRequested,
+  }) {
+    List<Ride> result = availableRides;
+    if (departure != null) {
+      result = filterByDeparture(result, departure);
+    }
+    if (arrival != null) {
+      result = result
+          .where((ride) => ride.arrivalLocation == arrival)
+          .toList();
     }
     if (seatRequested != null) {
-      result = _filterBySeatRequested(result, seatRequested);
+      result = filterBySeatRequested(result, seatRequested);
     }
     return result;
   }

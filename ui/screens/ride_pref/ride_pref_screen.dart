@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
+import 'package:term2/Blabla/utils/animations_util.dart';
 
 import '../../../model/ride_pref/ride_pref.dart';
 import '../../../services/ride_prefs_service.dart';
 import '../../theme/theme.dart';
+import '../rides/rides_screen.dart';
 
 import 'widgets/ride_pref_form.dart';
 import 'widgets/ride_pref_history_tile.dart';
@@ -24,11 +26,15 @@ class RidePrefScreen extends StatefulWidget {
 class _RidePrefScreenState extends State<RidePrefScreen> {
   void onRidePrefSelected(RidePref ridePref) {
     // 1 - Navigate to the rides screen (with a buttom to top animation)
+    Navigator.push(context,
+        AnimationUtils.createBottomToTopRoute(RidesScreen(ridePref: ridePref)));
   }
 
   @override
   Widget build(BuildContext context) {
-    return Stack(children: [_buildBackground(), _buildForeground()]);
+    return Scaffold(
+      body: Stack(children: [_buildBackground(), _buildForeground()]),
+    );
   }
 
   Widget _buildBackground() {
@@ -43,47 +49,49 @@ class _RidePrefScreenState extends State<RidePrefScreen> {
   }
 
   Widget _buildForeground() {
-    return Column(
-      children: [
-        SizedBox(height: 16),
-        Text(
-          "Your pick of rides at low price",
-          style: BlaTextStyles.heading.copyWith(color: Colors.white),
-        ),
-        SizedBox(height: 100),
-        Container(
-          margin: EdgeInsets.symmetric(horizontal: BlaSpacings.xxl),
-          decoration: BoxDecoration(
-            color: Colors.white, // White background
-            borderRadius: BorderRadius.circular(16), // Rounded corners
+    return SingleChildScrollView(
+      child: Column(
+        children: [
+          const SizedBox(height: 16),
+          Text(
+            "Your pick of rides at low price",
+            style: BlaTextStyles.heading.copyWith(color: Colors.white),
           ),
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.start,
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              // 2.1 Display the Form to input the ride preferences
-              RidePrefForm(initRidePref: RidePrefService.currentRidePref),
-              SizedBox(height: BlaSpacings.m),
+          const SizedBox(height: 100),
+          Container(
+            margin: const EdgeInsets.symmetric(horizontal: BlaSpacings.xxl),
+            decoration: BoxDecoration(
+              color: Colors.white, // White background
+              borderRadius: BorderRadius.circular(16), // Rounded corners
+            ),
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.start,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                // 2.1 Display the Form to input the ride preferences
+                // RidePrefForm(initRidePref: RidePrefService.currentRidePref),
+                const SizedBox(height: BlaSpacings.m),
 
-              // 2.2 Optionally display the history of past preferences
-              SizedBox(
-                height: 200, // Set a fixed height
-                child: ListView.builder(
-                  shrinkWrap: true, // Fix ListView height issue
-                  physics: AlwaysScrollableScrollPhysics(),
-                  itemCount: RidePrefService.ridePrefsHistory.length,
-                  itemBuilder: (ctx, index) => RidePrefHistoryTile(
-                    onTap: () => onRidePrefSelected(
-                      RidePrefService.ridePrefsHistory[index],
+                // 2.2 Optionally display the history of past preferences
+                SizedBox(
+                  height: 200, // Set a fixed height
+                  child: ListView.builder(
+                    shrinkWrap: true, // Fix ListView height issue
+                    physics: const AlwaysScrollableScrollPhysics(),
+                    itemCount: RidePrefService.ridePrefsHistory.length,
+                    itemBuilder: (ctx, index) => RidePrefHistoryTile(
+                      onTap: () => onRidePrefSelected(
+                        RidePrefService.ridePrefsHistory[index],
+                      ),
+                      ridePref: RidePrefService.ridePrefsHistory[index],
                     ),
-                    ridePref: RidePrefService.ridePrefsHistory[index],
                   ),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
-        ),
-      ],
+        ],
+      ),
     );
   }
 }

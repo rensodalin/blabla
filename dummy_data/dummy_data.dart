@@ -180,3 +180,33 @@ List<Ride> fakeRides = List.generate(50, (index) {
     pricePerSeat: pricePerSeat,
   );
 });
+
+
+// Add a static ride for BLA-001 testing requirements (Dijon with 2 seats)
+final Ride staticRideForTest = Ride(
+  departureLocation: fakeLocations.firstWhere((l) => l.name == "Dijon"),
+  departureDate: DateTime.now().add(const Duration(days: 1)),
+  arrivalLocation: fakeLocations.firstWhere((l) => l.name == "Paris"),
+  arrivalDateTime: DateTime.now().add(const Duration(days: 1, hours: 2)),
+  driver: fakeUsers[0],
+  availableSeats: 2,
+  pricePerSeat: 15.0,
+);
+
+// Add it to the list
+void initDummyData() {
+  // Ensure each past preference has at least one matching ride
+  for (var pref in fakeRidePrefs) {
+    fakeRides.add(Ride(
+      departureLocation: pref.departure,
+      departureDate: pref.departureDate,
+      arrivalLocation: pref.arrival,
+      arrivalDateTime: pref.departureDate.add(const Duration(hours: 3)),
+      driver: fakeUsers[random.nextInt(fakeUsers.length)],
+      availableSeats: pref.requestedSeats + 1,
+      pricePerSeat: 12.0,
+    ));
+  }
+  
+  fakeRides.add(staticRideForTest);
+}
